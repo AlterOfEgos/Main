@@ -88,6 +88,49 @@ test("hero image is prioritized and has stable intrinsic dimensions", () => {
     assert.match(html, /<img src="assets\/profile\.webp"[^>]*width="768"[^>]*height="1365"[^>]*loading="eager"[^>]*fetchpriority="high"/);
 });
 
+test("hero pointer effect is disabled for reduced-motion users", () => {
+    const hero = {
+        listeners: new Map(),
+        addEventListener(name, callback) { this.listeners.set(name, callback); }
+    };
+    const elements = new Map([["hero", hero]]);
+    const document = {
+        getElementById(id) {
+            if (!elements.has(id)) elements.set(id, createElement());
+            return elements.get(id);
+        },
+        createElement() { return createElement(); },
+        head: { append() {} }
+    };
+    const window = {
+        localStorage: { getItem() { return null; }, setItem() {} },
+        fetch: async () => {},
+        matchMedia: (query) => ({
+            matches: query === "(pointer: fine)" || query === "(prefers-reduced-motion: reduce)"
+        }),
+        addEventListener() {},
+        WeatherUtils: { createRequestCache() { return { get: async () => ({}) }; } }
+    };
+    const source = fs.readFileSync(path.join(__dirname, "..", "AlterOfEgos_Webpage.script.js"), "utf8");
+    vm.runInContext(source, vm.createContext({ window, document, navigator: {} }));
+
+    assert.equal(hero.listeners.size, 0);
+});
+
+test("release page includes launch metadata and avoids persistent-motion defaults", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    const css = fs.readFileSync(path.join(__dirname, "..", "AlterOfEgos_Webpage_styles.css"), "utf8");
+
+    assert.match(html, /<meta name="text-scale" content="scale">/);
+    assert.match(html, /<link rel="icon" href="assets\/profile\.webp" type="image\/webp">/);
+    assert.match(html, /<link rel="preconnect" href="https:\/\/api\.open-meteo\.com">/);
+    assert.match(html, /class="live-wallpaper"/);
+    assert.match(css, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*\.portrait-ring[\s\S]*animation: slow-spin 18s linear infinite/);
+    assert.match(css, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*wallpaper-drift-one/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*button,[\s\S]*\.social-button[\s\S]*transition: none/);
+    assert.doesNotMatch(css, /animation-duration:\s*0\.01ms/);
+});
+
 test("hero pointer effect caches geometry and coalesces frame updates", () => {
     const source = fs.readFileSync(path.join(__dirname, "..", "AlterOfEgos_Webpage.script.js"), "utf8");
     const heroListeners = new Map();
@@ -118,7 +161,7 @@ test("hero pointer effect caches geometry and coalesces frame updates", () => {
     const window = {
         localStorage: { getItem() { return null; }, setItem() {} },
         fetch: async () => {},
-        matchMedia: () => ({ matches: true }),
+        matchMedia: (query) => ({ matches: query === "(pointer: fine)" }),
         requestAnimationFrame(callback) {
             queuedFrame = callback;
             return 1;

@@ -269,7 +269,13 @@ if (contactForm) {
 if (savedLocation) loadWeather(savedLocation);
 
 const hero = document.getElementById("hero");
-if (hero && typeof window.matchMedia === "function" && window.matchMedia("(pointer: fine)").matches) {
+const finePointerQuery = typeof window.matchMedia === "function"
+    ? window.matchMedia("(pointer: fine)")
+    : null;
+const reducedMotionQuery = typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+if (hero && finePointerQuery?.matches) {
     let heroRect = null;
     let pointerFrame = null;
     let latestPointer = null;
@@ -278,8 +284,8 @@ if (hero && typeof window.matchMedia === "function" && window.matchMedia("(point
         heroRect = hero.getBoundingClientRect();
     };
 
-    hero.addEventListener("pointerenter", updateHeroRect);
-    hero.addEventListener("pointermove", (event) => {
+    const onPointerEnter = () => updateHeroRect();
+    const onPointerMove = (event) => {
         latestPointer = event;
         if (pointerFrame !== null) return;
 
@@ -293,6 +299,23 @@ if (hero && typeof window.matchMedia === "function" && window.matchMedia("(point
             hero.style.setProperty("--pointer-x", `${x * 10}px`);
             hero.style.setProperty("--pointer-y", `${y * 10}px`);
         });
+    };
+    const startPointerEffect = () => {
+        hero.addEventListener("pointerenter", onPointerEnter);
+        hero.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("resize", updateHeroRect);
+    };
+    const stopPointerEffect = () => {
+        hero.removeEventListener("pointerenter", onPointerEnter);
+        hero.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("resize", updateHeroRect);
+        hero.style.setProperty("--pointer-x", "0");
+        hero.style.setProperty("--pointer-y", "0");
+    };
+
+    if (!reducedMotionQuery?.matches) startPointerEffect();
+    reducedMotionQuery?.addEventListener?.("change", (event) => {
+        if (event.matches) stopPointerEffect();
+        else startPointerEffect();
     });
-    window.addEventListener("resize", updateHeroRect);
 }
