@@ -3,15 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="text-scale" content="scale">
     <meta name="description" content="Personal page and local weather dashboard for AlterOfEgos.">
     <meta name="theme-color" content="#20212a">
     <title>AlterOfEgos | Personal Page</title>
+    <link rel="icon" href="assets/profile.webp" type="image/webp">
+    <link rel="preconnect" href="https://api.open-meteo.com">
+    <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preload" as="image" href="assets/profile.webp" type="image/webp" fetchpriority="high">
     <link rel="stylesheet" href="AlterOfEgos_Webpage_styles.css">
     <script defer src="weather-utils.js"></script>
     <script defer src="AlterOfEgos_Webpage.script.js"></script>
 </head>
 <body>
+    <div class="live-wallpaper" aria-hidden="true">
+        <span class="wallpaper-blob wallpaper-blob-one"></span>
+        <span class="wallpaper-blob wallpaper-blob-two"></span>
+        <span class="wallpaper-blob wallpaper-blob-three"></span>
+    </div>
     <header id="hero">
         <div class="hero-grid" aria-hidden="true"></div>
         <div class="orb orb-one" aria-hidden="true"></div>

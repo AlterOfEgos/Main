@@ -26,6 +26,66 @@ body {
     color: #f5f6fa;
 }
 
+.live-wallpaper {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.wallpaper-blob {
+    position: absolute;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    filter: blur(72px);
+    opacity: 0.09;
+    will-change: transform;
+}
+.wallpaper-blob-one {
+    left: -18rem;
+    top: 8%;
+    background: #79f7df;
+}
+.wallpaper-blob-two {
+    right: -20rem;
+    top: 28%;
+    background: #9a83ff;
+}
+.wallpaper-blob-three {
+    left: 35%;
+    bottom: -24rem;
+    background: #4b8cff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wallpaper-blob-one {
+        animation: wallpaper-drift-one 24s ease-in-out infinite alternate;
+    }
+    .wallpaper-blob-two {
+        animation: wallpaper-drift-two 30s ease-in-out infinite alternate;
+    }
+    .wallpaper-blob-three {
+        animation: wallpaper-drift-three 28s ease-in-out infinite alternate;
+    }
+}
+@keyframes wallpaper-drift-one {
+    to { transform: translate3d(16vw, 10vh, 0) scale(1.12); }
+}
+@keyframes wallpaper-drift-two {
+    to { transform: translate3d(-14vw, -8vh, 0) scale(0.88); }
+}
+@keyframes wallpaper-drift-three {
+    to { transform: translate3d(8vw, -12vh, 0) scale(1.08); }
+}
+
+#hero,
+main,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
 button, input, textarea, select { font: inherit; }
 button, select { cursor: pointer; }
 button:disabled, select:disabled { cursor: wait; opacity: 0.65; }
@@ -106,7 +166,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     border-radius: 50%;
     border-left-color: transparent;
     border-bottom-color: rgba(154, 131, 255, 0.5);
-    animation: slow-spin 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .portrait-ring {
+        animation: slow-spin 18s linear infinite;
+    }
 }
 .portrait-ring::before,
 .portrait-ring::after {
@@ -368,10 +433,16 @@ footer blockquote { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    .hero-content {
+        transform: none;
+        transition: none;
+    }
+    button,
+    .social-button {
+        transition: none;
+    }
+    button:hover:not(:disabled),
+    .social-button:hover {
+        transform: none;
     }
 }
